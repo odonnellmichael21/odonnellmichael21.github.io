@@ -89,6 +89,7 @@ function toast(msg,undo){let t=$('toast');if(!t){t=document.createElement('div')
  t.querySelector('button').onclick=()=>{t.style.display='none';undo()};clearTimeout(TT);TT=setTimeout(()=>{t.style.display='none'},6000)}
 function doDel(msg,fn){const snap=JSON.stringify({H:H,P:P,R:R,C:C});fn();sv();render();drawP();
  toast(msg,()=>{const o=JSON.parse(snap);H=o.H;P=o.P;R=o.R;C=o.C;sv();render();drawP()})}
+const dl=x=>x.n&&x.n.trim()?x.d+' - '+x.n:x.d;
 const today=()=>new Date().toLocaleDateString('en-CA');
 const nm=it=>(it.lad&&it.lad.length)?it.lad[Math.min(it.lv||0,it.lad.length-1)]:it.n;
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -215,10 +216,14 @@ function render(){
  a.innerHTML='';
  P.forEach((x,i)=>{
   const e=document.createElement('details');e.className='day'+(x.d==todayDay?' today':'');e.dataset.id='d'+i;e.open=OPEN.includes('d'+i);
-  e.innerHTML='<summary>'+esc(x.d)+' - '+esc(x.n)+'</summary>';
+  e.innerHTML='<summary>'+esc(dl(x))+'</summary>';
+  if(EM){const eh=document.createElement('div');eh.className='ed';eh.innerHTML='<div class="note">Day name (shown after '+esc(x.d)+')</div><input value="'+esc(x.n)+'" placeholder="e.g. Push, Upper, Rest">';
+   eh.querySelector('input').oninput=ev=>{x.n=ev.target.value;sv();e.querySelector(':scope>summary').textContent=dl(x);drawP()};e.appendChild(eh)}
   x.s.forEach((s,j)=>{
    const id='d'+i+'s'+j,q=document.createElement('details');q.className='sec';q.dataset.id=id;q.open=OPEN.includes(id);
    q.innerHTML='<summary>'+esc(s.t)+'</summary>';
+   if(EM){const sh=document.createElement('div');sh.className='ed';sh.innerHTML='<div class="note">Section name</div><input value="'+esc(s.t)+'" placeholder="Section name">';
+    sh.querySelector('input').oninput=ev=>{s.t=ev.target.value;sv();q.querySelector(':scope>summary').textContent=s.t;drawP()};q.appendChild(sh)}
    s.i.forEach((it,ii)=>{
     if(EM)q.appendChild(editCard(s,it,ii,s.i));
     else if(s.log)q.appendChild(liftCard(x,it,id+'e'+ii));
@@ -361,7 +366,7 @@ function drawP(){
  const used=new Set();
  P.forEach((x,i)=>{
   const dd=document.createElement('details');dd.className='day';dd.dataset.id='pd'+i;dd.open=OPEN.includes('pd'+i);let any=false;
-  dd.innerHTML='<summary>'+esc(x.d)+' - '+esc(x.n)+'</summary>';
+  dd.innerHTML='<summary>'+esc(dl(x))+'</summary>';
   x.s.forEach((sc,j)=>{if(!sc.log&&!sc.cardio)return;
    const sd=document.createElement('details');sd.className='sec';sd.dataset.id='pd'+i+'s'+j;sd.open=OPEN.includes('pd'+i+'s'+j);sd.innerHTML='<summary>'+esc(sc.t)+'</summary>';let cnt=0;
    sc.i.forEach((it,ii)=>{const names=[];(sc.cardio?[]:(it.lad&&it.lad.length?it.lad:[])).concat([sc.cardio?it.n:nm(it)]).forEach(nn=>{if(!names.includes(nn)&&have.has(nn))names.push(nn)});
